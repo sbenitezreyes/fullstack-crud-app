@@ -1,59 +1,201 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Fullstack CRUD App
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación Full-Stack para gestión de Clientes y Órdenes. Backend con API REST en Laravel, frontend con Bootstrap 5 y JavaScript vanilla consumiendo el API.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Backend:** PHP 8.2, Laravel 12
+- **Frontend:** Bootstrap 5, JavaScript (fetch API)
+- **BD:** SQLite (default) / MySQL
+- **Servidor:** `php artisan serve`
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Requisitos
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- PHP >= 8.2 (`pdo_sqlite`, `mbstring`, `fileinfo`, `openssl`, `curl`)
+- Composer
+- Git
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Instalación
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 1. Clonar
 
-### Premium Partners
+```bash
+git clone <URL_DEL_REPOSITORIO>
+cd fullstack-crud-app
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 2. Dependencias
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Entorno
 
-## Code of Conduct
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Si se quiere usar MySQL en vez de SQLite, editar las variables `DB_*` en `.env`.
 
-## Security Vulnerabilities
+### 4. Base de datos
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan migrate
+```
 
-## License
+### 5. Backend (API REST)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan serve
+```
+
+Levanta el servidor en **http://127.0.0.1:8000**. Endpoints:
+
+- `http://127.0.0.1:8000/api/customers` — CRUD de Clientes
+- `http://127.0.0.1:8000/api/orders` — CRUD de Órdenes
+
+### 6. Frontend
+
+No necesita un paso extra. Se sirve desde el mismo servidor Laravel. Con el backend corriendo, abrir:
+
+| URL | Página |
+|-----|--------|
+| `http://127.0.0.1:8000/` | Inicio |
+| `http://127.0.0.1:8000/customers` | CRUD de Clientes |
+| `http://127.0.0.1:8000/orders` | CRUD de Órdenes |
+
+> No se necesita `npm install` ni `npm run dev`. Bootstrap se carga por CDN y la comunicación con el API se hace con `fetch()`.
+
+---
+
+## Estructura
+
+```
+app/
+├── Http/Controllers/Api/
+│   ├── CustomerApiController.php
+│   └── OrderApiController.php
+├── Models/
+│   ├── Customer.php
+│   └── Order.php
+routes/
+├── api.php
+├── web.php
+resources/views/
+├── layouts/app.blade.php
+├── home.blade.php
+├── customers/index.blade.php
+├── orders/index.blade.php
+database/migrations/
+├── ..._create_customers_table.php
+├── ..._create_orders_table.php
+```
+
+---
+
+## Entidades
+
+### Customer (Cliente)
+
+| Campo      | Tipo      | Descripción                          |
+|------------|-----------|--------------------------------------|
+| id         | integer   | Identificador único (auto-increment) |
+| full_name  | string    | Nombre completo del cliente          |
+| email      | string    | Correo electrónico (único)           |
+| phone      | string    | Teléfono (opcional)                  |
+| is_active  | boolean   | Estado activo/inactivo (default: true)|
+| created_at | timestamp | Fecha de creación                    |
+| updated_at | timestamp | Fecha de última actualización        |
+
+### Order (Orden)
+
+| Campo        | Tipo       | Descripción                                  |
+|--------------|------------|----------------------------------------------|
+| id           | integer    | Identificador único (auto-increment)         |
+| customer_id  | integer    | FK → customers.id (cascade on delete)        |
+| order_number | string     | Número de orden (único)                      |
+| status       | enum       | Estado: `CREATED`, `PAID`, `CANCELLED`       |
+| total_amount | decimal    | Monto total (10,2)                           |
+| notes        | string     | Notas adicionales (opcional)                 |
+| created_at   | timestamp  | Fecha de creación                            |
+| updated_at   | timestamp  | Fecha de última actualización                |
+
+**Relación:** Customer 1:N Order. Cascade on delete.
+
+---
+
+## API REST
+
+Base: `http://127.0.0.1:8000/api`
+
+### Customers
+
+| Método   | Endpoint              | Descripción                              |
+|----------|-----------------------|------------------------------------------|
+| `GET`    | `/api/customers`      | Listar clientes (soporta `?search=`)     |
+| `POST`   | `/api/customers`      | Crear un nuevo cliente                   |
+| `GET`    | `/api/customers/{id}` | Obtener detalle de un cliente            |
+| `PUT`    | `/api/customers/{id}` | Actualizar un cliente                    |
+| `DELETE` | `/api/customers/{id}` | Eliminar un cliente                      |
+
+### Orders
+
+| Método   | Endpoint            | Descripción                                          |
+|----------|---------------------|------------------------------------------------------|
+| `GET`    | `/api/orders`       | Listar órdenes (soporta `?search=` y `?status=`)    |
+| `POST`   | `/api/orders`       | Crear una nueva orden                                |
+| `GET`    | `/api/orders/{id}`  | Obtener detalle de una orden                         |
+| `PUT`    | `/api/orders/{id}`  | Actualizar una orden                                 |
+| `DELETE` | `/api/orders/{id}`  | Eliminar una orden                                   |
+
+### Ejemplos cURL
+
+```bash
+# Listar todos los clientes
+curl http://127.0.0.1:8000/api/customers
+
+# Crear un cliente
+curl -X POST http://127.0.0.1:8000/api/customers \
+  -H "Content-Type: application/json" \
+  -d '{"full_name":"Juan Pérez","email":"juan@example.com","phone":"3001234567","is_active":true}'
+
+# Crear una orden
+curl -X POST http://127.0.0.1:8000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id":1,"order_number":"ORD-001","status":"CREATED","total_amount":150.50,"notes":"Primera orden"}'
+```
+
+---
+
+## Frontend
+
+Bootstrap 5 + JavaScript vanilla. Consume el API REST con `fetch()`.
+
+| URL           | Descripción                                    |
+|---------------|------------------------------------------------|
+| `/`           | Página de inicio con resumen de endpoints      |
+| `/customers`  | CRUD completo de Clientes (tabla + modales)     |
+| `/orders`     | CRUD completo de Órdenes (tabla + modales)      |
+
+### Funcionalidades
+
+- Listado con paginación y búsqueda
+- Crear/editar registros con modales
+- Ver detalle
+- Eliminar con confirmación
+- Filtro por estado en órdenes
+- Select dinámico de clientes al crear órdenes
+
+---
+
+## Autor
+
+Santiago Benitez — Prueba técnica.
