@@ -2,77 +2,140 @@
 
 Aplicación Full-Stack para gestión de Clientes y Órdenes. Backend con API REST en Laravel, frontend con Bootstrap 5 y JavaScript vanilla consumiendo el API.
 
----
+## Características
 
-## Stack
-
-- **Backend:** PHP 8.2, Laravel 12
-- **Frontend:** Bootstrap 5, JavaScript (fetch API)
-- **BD:** SQLite (default) / MySQL
-- **Servidor:** `php artisan serve`
-
----
-
-## Requisitos
-
-- PHP >= 8.2 (`pdo_sqlite`, `mbstring`, `fileinfo`, `openssl`, `curl`)
-- Composer
-- Git
+✅ **CRUD completo** de Clientes (Crear, Leer, Actualizar, Eliminar)  
+✅ **CRUD completo** de Órdenes con relación a Clientes  
+✅ **API REST** con endpoints JSON  
+✅ **Interfaz web responsive** con Bootstrap 5  
+✅ **Sin compilación frontend** - todo funciona directamente  
+✅ **Base de datos SQLite** (fácil de probar sin configuración)
 
 ---
 
-## Instalación
+## Stack Tecnológico
 
-### 1. Clonar
+- **Backend:** Laravel 12 con PHP 8.2+
+- **Frontend:** Bootstrap 5 + JavaScript Vanilla
+- **Base de datos:** SQLite (configuración por defecto)
+- **API:** REST con respuestas JSON
+- **Servidor de desarrollo:** `php artisan serve`
+
+---
+
+## Requisitos del Sistema
+
+- **PHP** >= 8.2 (con extensiones: `pdo_sqlite`, `mbstring`, `fileinfo`, `openssl`, `curl`)
+- **Composer** (gestor de dependencias de PHP)
+- **Git**
+
+> El proyecto usa **SQLite** por defecto, por lo que no necesitas instalar MySQL ni PostgreSQL.
+
+---
+
+## Instalación y Despliegue
+
+### 1. Clonar el repositorio
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/sbenitezreyes/fullstack-crud-app.git
 cd fullstack-crud-app
 ```
 
-### 2. Dependencias
+### 2. Instalar dependencias
 
 ```bash
 composer install
 ```
 
-### 3. Entorno
+### 3. Configurar entorno
 
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-Si se quiere usar MySQL en vez de SQLite, editar las variables `DB_*` en `.env`.
+> **Nota:** Por defecto usa SQLite (no requiere configuración adicional). Si deseas usar MySQL, edita las variables `DB_*` en `.env`.
 
-### 4. Base de datos
+### 4. Crear la base de datos
 
 ```bash
 php artisan migrate
 ```
 
-### 5. Backend (API REST)
+Esto creará automáticamente:
+- Tabla `customers` (id, full_name, email, phone, is_active, timestamps)
+- Tabla `orders` (id, customer_id, order_number, status, total_amount, notes, timestamps)
+
+### 5. Iniciar el servidor
 
 ```bash
 php artisan serve
 ```
 
-Levanta el servidor en **http://127.0.0.1:8000**. Endpoints:
+La aplicación estará disponible en **http://127.0.0.1:8000**
 
-- `http://127.0.0.1:8000/api/customers` — CRUD de Clientes
-- `http://127.0.0.1:8000/api/orders` — CRUD de Órdenes
+---
 
-### 6. Frontend
+## Uso de la Aplicación
 
-No necesita un paso extra. Se sirve desde el mismo servidor Laravel. Con el backend corriendo, abrir:
+### Frontend (Interfaz Web)
 
-| URL | Página |
-|-----|--------|
-| `http://127.0.0.1:8000/` | Inicio |
-| `http://127.0.0.1:8000/customers` | CRUD de Clientes |
-| `http://127.0.0.1:8000/orders` | CRUD de Órdenes |
+Con el servidor corriendo, abre en tu navegador:
 
-> No se necesita `npm install` ni `npm run dev`. Bootstrap se carga por CDN y la comunicación con el API se hace con `fetch()`.
+| URL | Descripción |
+|-----|-------------|
+| `http://127.0.0.1:8000/` | Página de inicio |
+| `http://127.0.0.1:8000/customers` | Gestión de Clientes (listar, crear, editar, eliminar) |
+| `http://127.0.0.1:8000/orders` | Gestión de Órdenes (listar, crear, editar, eliminar) |
+
+> **Nota:** No necesitas `npm install` ni `npm run dev`. Bootstrap se carga por CDN y todo funciona con JavaScript vanilla.
+
+### API REST (Endpoints)
+
+#### Clientes
+
+- `GET /api/customers` - Listar todos los clientes
+- `POST /api/customers` - Crear cliente (JSON: `{name, email, phone}`)
+- `GET /api/customers/{id}` - Obtener un cliente
+- `PUT /api/customers/{id}` - Actualizar cliente
+- `DELETE /api/customers/{id}` - Eliminar cliente
+
+#### Órdenes
+
+- `GET /api/orders` - Listar todas las órdenes
+- `POST /api/orders` - Crear orden (JSON: `{customer_id, product, quantity, total}`)
+- `GET /api/orders/{id}` - Obtener una orden
+- `PUT /api/orders/{id}` - Actualizar orden
+- `DELETE /api/orders/{id}` - Eliminar orden
+
+### Ejemplos de Prueba (usando curl)
+
+**Crear un cliente:**
+```bash
+curl -X POST http://127.0.0.1:8000/api/customers \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"full_name":"Juan Pérez","email":"juan@example.com","phone":"3001234567","is_active":true}'
+```
+
+**Listar clientes:**
+```bash
+curl http://127.0.0.1:8000/api/customers
+```
+
+**Crear una orden:**
+```bash
+curl -X POST http://127.0.0.1:8000/api/orders \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"customer_id":1,"order_number":"ORD-001","status":"CREATED","total_amount":150.50,"notes":"Primera orden"}'
+```
+
+**Listar órdenes:**
+```bash
+curl http://127.0.0.1:8000/api/orders
+```
 
 ---
 
